@@ -99,6 +99,13 @@ fun <T> ChoiceChips(
     }
 }
 
+/** 설치된 앱의 버전 이름 (예: 1.1.1). 읽지 못하면 빈 문자열 */
+fun appVersionName(ctx: Context): String = try {
+    ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
+} catch (e: Exception) {
+    ""
+}
+
 fun openAppInfo(ctx: Context) {
     val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

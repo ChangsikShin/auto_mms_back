@@ -175,7 +175,7 @@ fun SettingsScreen(
         item { SectionTitle("정보") }
         item {
             SettingsCard {
-                Text("부재중 자동답장 1.1.0", style = MaterialTheme.typography.bodyLarge)
+                Text("부재중 자동답장 v${appVersionName(ctx)}", style = MaterialTheme.typography.bodyLarge)
                 Text(
                     "문자는 부재중 전화가 온 SIM에서 직접 발송되며, 모든 설정과 기록은 이 폰 안에만 저장돼요.",
                     style = MaterialTheme.typography.bodySmall,
