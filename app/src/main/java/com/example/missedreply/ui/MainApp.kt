@@ -1,0 +1,98 @@
+package com.example.missedreply.ui
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import com.example.missedreply.core.Perms
+
+private data class NavItem(val label: String, val icon: ImageVector)
+
+private val NAV_ITEMS = listOf(
+    NavItem("홈", Icons.Filled.Home),
+    NavItem("문구", Icons.Filled.Edit),
+    NavItem("기록", Icons.Filled.History),
+    NavItem("설정", Icons.Filled.Settings)
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainApp(vm: AppViewModel) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var draft by remember { mutableStateOf<TemplateDraft?>(null) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { vm.refreshEnvironment() }
+    val requestPermissions: () -> Unit = { permissionLauncher.launch(Perms.requestList()) }
+
+    val editing = draft
+    if (editing != null) {
+        TemplateEditorScreen(vm = vm, draft = editing, onClose = { draft = null })
+    } else {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("부재중 자동답장", fontWeight = FontWeight.Bold) }
+                )
+            },
+            bottomBar = {
+                NavigationBar {
+                    NAV_ITEMS.forEachIndexed { index, item ->
+                        NavigationBarItem(
+                            selected = tab == index,
+                            onClick = { tab = index },
+                            icon = { Icon(item.icon, contentDescription = null) },
+                            label = { Text(item.label) }
+                        )
+                    }
+                }
+            },
+            floatingActionButton = {
+                if (tab == 1) {
+                    ExtendedFloatingActionButton(
+                        onClick = {
+                            draft = TemplateDraft(
+                                id = vm.newTemplateId(),
+                                isNew = true,
+                                name = "",
+                                body = "",
+                                imagePath = null
+                            )
+                        },
+                        icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        text = { Text("문구 추가") }
+                    )
+                }
+            }
+        ) { padding ->
+            when (tab) {
+                0 -> HomeScreen(vm = vm, onRequestPermissions = requestPermissions, padding = padding)
+                1 -> TemplatesScreen(vm = vm, padding = padding, onEdit = { draft = it })
+                2 -> HistoryScreen(vm = vm, padding = padding)
+                else -> SettingsScreen(vm = vm, onRequestPermissions = requestPermissions, padding = padding)
+            }
+        }
+    }
+}
