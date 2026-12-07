@@ -16,6 +16,16 @@ android {
         versionName = "1.0.0"
     }
 
+    // 고정 디버그 키: 빌드할 때마다 서명이 같아야 APK를 지우지 않고 덮어써서 업데이트할 수 있다.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,3 +35,15 @@ jobs:
           name: MissedReply-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      # 폰에서 바로 받을 수 있도록 릴리스로도 올린다 (Releases 페이지의 최신 항목).
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk MissedReply-debug.apk
+          gh release create "build-${{ github.run_number }}" MissedReply-debug.apk \
+            --target "${{ github.sha }}" \
+            --title "Build ${{ github.run_number }}" \
+            --notes "디버그 서명 APK입니다. 폰에서 MissedReply-debug.apk를 받아 설치하세요." \
+            --latest
