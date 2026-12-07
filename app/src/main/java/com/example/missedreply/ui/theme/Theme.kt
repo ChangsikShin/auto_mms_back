@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.Color
 private val LightColors = lightColorScheme(
     primary = Color(0xFF2F5BEA),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDCE4FF),
-    onPrimaryContainer = Color(0xFF0B1F66),
+    primaryContainer = Color(0xFFE9EEFF),
+    onPrimaryContainer = Color(0xFF26356B),
     secondary = Color(0xFF5B6478),
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = Color(0xFFE0E4F0),
@@ -21,17 +21,25 @@ private val LightColors = lightColorScheme(
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFD0F2EC),
     onTertiaryContainer = Color(0xFF00201C),
-    background = Color(0xFFF4F6FB),
-    onBackground = Color(0xFF1A1C22),
+    // Clean Cards 시안: 밝은 배경 + 흰 카드 + 짙은 남색 글자
+    background = Color(0xFFF3F5FA),
+    onBackground = Color(0xFF111A33),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1A1C22),
+    onSurface = Color(0xFF111A33),
+    surfaceTint = Color.Transparent,
     surfaceVariant = Color(0xFFE8EBF4),
-    onSurfaceVariant = Color(0xFF454A5A),
+    onSurfaceVariant = Color(0xFF50586E),
     error = Color(0xFFD93025),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFE6E3),
     onErrorContainer = Color(0xFF5C0B05),
-    outline = Color(0xFF7A8094)
+    outline = Color(0xFF7A8094),
+    outlineVariant = Color(0xFFDCE1EC),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF3F6FF),
+    surfaceContainer = Color(0xFFF0F3FA),
+    surfaceContainerHigh = Color(0xFFEBEFF8),
+    surfaceContainerHighest = Color(0xFFE5EAF4)
 )
 
 private val DarkColors = darkColorScheme(

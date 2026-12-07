@@ -104,19 +104,14 @@ fun TemplatesScreen(
             val usedBy = settings.rules
                 .filter { it.enabled && it.templateId == t.id }
                 .joinToString(", ") { "SIM ${it.slotIndex + 1}" }
-            val shape = RoundedCornerShape(20.dp)
-            Card(
-                shape = shape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .clickable {
-                        onEdit(TemplateDraft(t.id, false, t.name, t.body, t.imagePath))
-                    }
-            ) {
+            AppCard {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onEdit(TemplateDraft(t.id, false, t.name, t.body, t.imagePath))
+                        }
+                        .padding(16.dp),
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {

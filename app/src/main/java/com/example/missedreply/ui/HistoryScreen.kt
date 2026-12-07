@@ -129,11 +129,7 @@ private fun HistoryItem(e: HistoryEntry) {
     val sim = if (e.slotIndex >= 0) "SIM ${e.slotIndex + 1}" else "SIM 불명"
     val time = Instant.ofEpochMilli(e.time).atZone(ZoneId.systemDefault()).format(TIME_FORMAT)
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = scheme.surface),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    AppCard {
         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
             Box(
                 modifier = Modifier

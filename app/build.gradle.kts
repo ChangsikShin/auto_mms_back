@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.missedreply"
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     // 고정 디버그 키: 빌드할 때마다 서명이 같아야 APK를 지우지 않고 덮어써서 업데이트할 수 있다.
