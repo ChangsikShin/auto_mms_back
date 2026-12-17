@@ -32,7 +32,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MissedReply-debug-apk
+          name: BujaeAlimi-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
@@ -41,9 +41,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk MissedReply-debug.apk
-          gh release create "build-${{ github.run_number }}" MissedReply-debug.apk \
+          VER=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          APK="BujaeAlimi-${VER}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          gh release create "v${VER}-build-${{ github.run_number }}" "$APK" \
             --target "${{ github.sha }}" \
-            --title "Build ${{ github.run_number }}" \
-            --notes "디버그 서명 APK입니다. 폰에서 MissedReply-debug.apk를 받아 설치하세요." \
+            --title "부재 알리미 v${VER} (Build ${{ github.run_number }})" \
+            --notes "디버그 서명 APK입니다. 폰에서 ${APK}를 받아 설치하세요." \
             --latest

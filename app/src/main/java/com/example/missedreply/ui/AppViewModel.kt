@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.missedreply.core.CallLogReader
 import com.example.missedreply.core.ImageUtil
 import com.example.missedreply.core.MissedCallProcessor
 import com.example.missedreply.core.Perms
@@ -28,7 +29,8 @@ data class EnvState(
     val coreGranted: Boolean = false,
     val notificationGranted: Boolean = true,
     val ignoringBattery: Boolean = false,
-    val sims: List<SimInfo> = emptyList()
+    val sims: List<SimInfo> = emptyList(),
+    val serviceRunning: Boolean = true
 )
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -52,24 +54,47 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             coreGranted = Perms.hasCore(ctx),
             notificationGranted = Perms.hasNotification(ctx),
             ignoringBattery = Perms.isIgnoringBatteryOptimizations(ctx),
-            sims = SimHelper.activeSims(ctx)
+            sims = SimHelper.activeSims(ctx),
+            serviceRunning = AutoReplyService.running
         )
         _env.value = state
         // 자동 답장이 켜져 있고 권한도 있으면 서비스가 살아 있도록 보장
         if (store.settings.value.masterEnabled && state.coreGranted) {
             AutoReplyService.start(ctx)
+            // 시작 결과를 잠시 뒤 다시 확인해 화면에 반영(실패하면 경고 카드 표시)
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(1500)
+                _env.value = _env.value.copy(serviceRunning = AutoReplyService.running)
+            }
         }
     }
 
-    fun setMaster(on: Boolean) {
+    /** 첫 실행 안내에 동의했는지 */
+    fun disclosureAccepted(): Boolean = store.disclosureAccepted
+
+    fun acceptDisclosure() {
+        store.disclosureAccepted = true
+    }
+
+    /**
+     * 자동 답장 켜기/끄기.
+     * 켜기는 필수 권한이 모두 있을 때만 적용합니다(권한을 거부했는데 화면에만 '켜짐'으로 보이는 문제 방지).
+     * @return 실제로 적용됐으면 true
+     */
+    fun setMaster(on: Boolean): Boolean {
         val ctx = getApplication<Application>()
         if (on) {
-            store.lastCallLogId = -1L // 켠 시점을 새 기준점으로: 이전 부재중에는 답장하지 않음
+            if (!Perms.hasCore(ctx)) return false
+            // 켠 시점을 새 기준점으로: 이전 부재중에는 답장하지 않음
+            val max = CallLogReader.maxId(ctx)
+            store.lastCallLogId = if (max >= 0) max else -1L
             store.updateSettings { it.copy(masterEnabled = true) }
-            if (Perms.hasCore(ctx)) AutoReplyService.start(ctx)
+            AutoReplyService.start(ctx)
+            return true
         } else {
             store.updateSettings { it.copy(masterEnabled = false) }
             AutoReplyService.stop(ctx)
+            return true
         }
     }
 

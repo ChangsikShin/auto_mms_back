@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.missedreply.BuildConfig
 import com.example.missedreply.data.SendMode
 import com.example.missedreply.data.TargetFilter
 
@@ -36,7 +37,8 @@ import com.example.missedreply.data.TargetFilter
 fun SettingsScreen(
     vm: AppViewModel,
     onRequestPermissions: () -> Unit,
-    padding: PaddingValues
+    padding: PaddingValues,
+    onOpenPolicy: () -> Unit = {}
 ) {
     val ctx = LocalContext.current
     val s by vm.settings.collectAsStateWithLifecycle()
@@ -175,12 +177,28 @@ fun SettingsScreen(
         item { SectionTitle("정보") }
         item {
             SettingsCard {
-                Text("부재중 자동답장 v${appVersionName(ctx)}", style = MaterialTheme.typography.bodyLarge)
+                Text("부재 알리미 v${appVersionName(ctx)}", style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    "문자는 부재중 전화가 온 SIM에서 직접 발송되며, 모든 설정과 기록은 이 폰 안에만 저장돼요.",
+                    "문자는 부재중 전화가 온 SIM에서 직접 발송되며, 모든 설정과 기록은 이 폰 안에만 저장돼요. " +
+                        "개발자나 다른 회사로 전송되는 정보는 없어요.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(Modifier.height(6.dp))
+                TextButton(onClick = onOpenPolicy) { Text("개인정보처리방침") }
+                if (PrivacyPolicy.URL.isNotBlank()) {
+                    TextButton(onClick = {
+                        try {
+                            ctx.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse(PrivacyPolicy.URL)
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        } catch (e: Exception) {
+                        }
+                    }) { Text("개인정보처리방침 (웹에서 보기)") }
+                }
             }
         }
     }

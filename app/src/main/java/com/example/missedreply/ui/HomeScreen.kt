@@ -1,5 +1,7 @@
 package com.example.missedreply.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -70,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.missedreply.BuildConfig
 import com.example.missedreply.core.SimInfo
 import com.example.missedreply.data.NumberUtil
 import com.example.missedreply.data.Schedule
@@ -80,7 +83,8 @@ import com.example.missedreply.data.Template
 fun HomeScreen(
     vm: AppViewModel,
     onRequestPermissions: () -> Unit,
-    padding: PaddingValues
+    padding: PaddingValues,
+    onRequestEnable: () -> Unit = onRequestPermissions
 ) {
     val ctx = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -106,8 +110,8 @@ fun HomeScreen(
                 enabled = settings.masterEnabled,
                 activeCount = activeCount,
                 onToggle = { on ->
-                    if (on && !env.coreGranted) onRequestPermissions()
-                    vm.setMaster(on)
+                    // 권한이 없으면 권한 팝업을 먼저 띄우고, 허용된 뒤에만 켭니다
+                    if (on && !env.coreGranted) onRequestEnable() else vm.setMaster(on)
                 }
             )
         }
@@ -124,6 +128,19 @@ fun HomeScreen(
                     onPrimary = onRequestPermissions,
                     secondaryLabel = "앱 정보 열기",
                     onSecondary = { openAppInfo(ctx) }
+                )
+            }
+        }
+        if (settings.masterEnabled && env.coreGranted && !env.serviceRunning) {
+            item {
+                NoticeCard(
+                    icon = Icons.Filled.Warning,
+                    isWarning = true,
+                    title = "백그라운드 감시가 멈춰 있어요",
+                    text = "휴대폰이 앱을 정리해서 자동 답장 감시가 꺼졌어요. 다시 시작을 눌러 주세요. " +
+                        "자주 멈춘다면 배터리 최적화 제외와 '절전 예외 앱' 설정을 확인해 주세요.",
+                    primaryLabel = "다시 시작",
+                    onPrimary = { vm.refreshEnvironment() }
                 )
             }
         }
@@ -161,6 +178,8 @@ fun HomeScreen(
         }
 
         item { TipCard() }
+
+        item { DeveloperFooter() }
     }
 
     scheduleSlot?.let { slot ->
@@ -652,4 +671,58 @@ private fun TestSendDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("취소") } }
     )
+}
+
+/** 홈 맨 아래 개발 정보 (앱 이름·버전·개발사·문의) */
+@Composable
+private fun DeveloperFooter() {
+    val ctx = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        HorizontalDivider(
+            modifier = Modifier.padding(bottom = 14.dp),
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
+        Text(
+            "부재 알리미 v${BuildConfig.VERSION_NAME}",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "개발정보 : 해온서티시스템",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            "www.haeoncs.com",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable { openUri(ctx, "https://www.haeoncs.com") }
+                .padding(horizontal = 6.dp, vertical = 4.dp)
+        )
+        Text(
+            "문의 : haeoncs@haeoncs.com",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable { openUri(ctx, "mailto:haeoncs@haeoncs.com?subject=" + Uri.encode("[부재 알리미] 문의")) }
+                .padding(horizontal = 6.dp, vertical = 4.dp)
+        )
+    }
+}
+
+private fun openUri(ctx: android.content.Context, uri: String) {
+    try {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        Toast.makeText(ctx, "열 수 있는 앱이 없어요", Toast.LENGTH_SHORT).show()
+    }
 }
