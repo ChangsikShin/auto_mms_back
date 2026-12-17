@@ -67,7 +67,7 @@ fun DisclosureScreen(
         ) {
             Text("시작하기 전에 확인해 주세요", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(
-                "부재 알리미는 받지 못한 전화에 내가 정한 문구를 자동으로 문자로 보내 줍니다. " +
+                "부재중 알리미는 받지 못한 전화에 내가 정한 문구를 자동으로 문자로 보내 줍니다. " +
                     "이를 위해 아래 정보와 권한을 사용하며, 앱을 닫아 둔 상태(백그라운드)에서도 동작합니다.",
                 style = MaterialTheme.typography.bodyMedium
             )

@@ -15,8 +15,8 @@ android {
         applicationId = "com.haeoncs.missedreply"
         minSdk = 30
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.1.3"
+        versionCode = 6
+        versionName = "1.1.4"
     }
 
     // 업로드 키: 프로젝트 루트의 keystore.properties (Git 에 올리지 않음). 없으면 release 는 서명 없이 빌드됩니다.

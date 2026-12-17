@@ -127,7 +127,7 @@ fun MainApp(vm: AppViewModel) {
                     title = {
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
-                                "부재 알리미",
+                                "부재중 알리미",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )

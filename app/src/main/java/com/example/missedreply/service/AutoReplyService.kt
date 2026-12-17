@@ -98,7 +98,7 @@ class AutoReplyService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             val ch = NotificationChannel(CHANNEL_ID, "자동 답장 동작 상태", NotificationManager.IMPORTANCE_LOW)
-            ch.description = "부재 알리미가 백그라운드에서 동작 중임을 표시합니다."
+            ch.description = "부재중 알리미가 백그라운드에서 동작 중임을 표시합니다."
             ch.setShowBadge(false)
             nm.createNotificationChannel(ch)
         }
@@ -113,7 +113,7 @@ class AutoReplyService : Service() {
         )
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reply)
-            .setContentTitle("부재 알리미 사용 중")
+            .setContentTitle("부재중 알리미 사용 중")
             .setContentText("부재중 전화가 오면 설정한 문자를 자동으로 보냅니다.")
             .setOngoing(true)
             .setOnlyAlertOnce(true)

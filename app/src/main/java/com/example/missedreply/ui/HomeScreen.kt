@@ -688,7 +688,7 @@ private fun DeveloperFooter() {
             color = MaterialTheme.colorScheme.outlineVariant
         )
         Text(
-            "부재 알리미 v${BuildConfig.VERSION_NAME}",
+            "부재중 알리미 v${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -713,7 +713,7 @@ private fun DeveloperFooter() {
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .clip(RoundedCornerShape(6.dp))
-                .clickable { openUri(ctx, "mailto:haeoncs@haeoncs.com?subject=" + Uri.encode("[부재 알리미] 문의")) }
+                .clickable { openUri(ctx, "mailto:haeoncs@haeoncs.com?subject=" + Uri.encode("[부재중 알리미] 문의")) }
                 .padding(horizontal = 6.dp, vertical = 4.dp)
         )
     }

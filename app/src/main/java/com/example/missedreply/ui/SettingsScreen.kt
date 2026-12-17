@@ -177,7 +177,7 @@ fun SettingsScreen(
         item { SectionTitle("정보") }
         item {
             SettingsCard {
-                Text("부재 알리미 v${appVersionName(ctx)}", style = MaterialTheme.typography.bodyLarge)
+                Text("부재중 알리미 v${appVersionName(ctx)}", style = MaterialTheme.typography.bodyLarge)
                 Text(
                     "문자는 부재중 전화가 온 SIM에서 직접 발송되며, 모든 설정과 기록은 이 폰 안에만 저장돼요. " +
                         "개발자나 다른 회사로 전송되는 정보는 없어요.",
