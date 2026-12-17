@@ -115,6 +115,20 @@ class Store private constructor(context: Context) {
             prefs.edit().putLong(KEY_LAST_CALL_ID, value).apply()
         }
 
+    /** 첫 실행 안내(개인정보 이용 명시적 공개)에 동의했는지. 동의 전에는 권한을 요청하지 않음 */
+    var disclosureAccepted: Boolean
+        get() = prefs.getBoolean(KEY_DISCLOSURE, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_DISCLOSURE, value).apply()
+        }
+
+    /** 서비스가 마지막으로 살아 있음을 기록한 시각(진단용) */
+    var serviceAliveAt: Long
+        get() = prefs.getLong(KEY_SERVICE_ALIVE, 0L)
+        set(value) {
+            prefs.edit().putLong(KEY_SERVICE_ALIVE, value).apply()
+        }
+
     fun lastSentAt(number: String): Long = synchronized(lock) {
         runCatching { JSONObject(prefs.getString(KEY_COOLDOWN, "{}") ?: "{}").optLong(number, 0L) }
             .getOrDefault(0L)
@@ -129,6 +143,18 @@ class Store private constructor(context: Context) {
             for (k in keys) if (obj.optLong(k, 0L) < cutoff) obj.remove(k)
             obj.put(number, time)
             prefs.edit().putString(KEY_COOLDOWN, obj.toString()).apply()
+        }
+    }
+
+    /** 발송에 실패하면 재발송 제한을 풀어 다음 부재중 전화에는 다시 답장하게 함 */
+    fun clearSent(number: String) {
+        synchronized(lock) {
+            val obj = runCatching { JSONObject(prefs.getString(KEY_COOLDOWN, "{}") ?: "{}") }
+                .getOrDefault(JSONObject())
+            if (obj.has(number)) {
+                obj.remove(number)
+                prefs.edit().putString(KEY_COOLDOWN, obj.toString()).apply()
+            }
         }
     }
 
@@ -308,6 +334,8 @@ class Store private constructor(context: Context) {
         private const val KEY_HINT_SUB = "hint_sub"
         private const val KEY_HINT_SLOT = "hint_slot"
         private const val KEY_HINT_AT = "hint_at"
+        private const val KEY_DISCLOSURE = "disclosure_accepted_v1"
+        private const val KEY_SERVICE_ALIVE = "service_alive_at"
         private const val MAX_HISTORY = 200
 
         @Volatile

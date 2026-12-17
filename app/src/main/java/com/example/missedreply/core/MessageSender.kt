@@ -68,9 +68,12 @@ object MessageSender {
             }
         } catch (e: Exception) {
             Log.e(TAG, "SMS send failed", e)
-            Store.get(app).updateHistory(req.historyId) {
+            val store = Store.get(app)
+            store.updateHistory(req.historyId) {
                 it.copy(status = Status.FAILED, detail = "문자 발송 실패: ${e.message ?: e.javaClass.simpleName}")
             }
+            store.history.value.firstOrNull { it.id == req.historyId }?.number
+                ?.takeIf { it.isNotBlank() }?.let { store.clearSent(it) }
         }
     }
 

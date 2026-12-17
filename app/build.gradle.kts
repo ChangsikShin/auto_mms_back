@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,28 +8,43 @@ plugins {
 
 android {
     namespace = "com.example.missedreply"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.missedreply"
+        // Play 스토어 배포용 고유 ID (com.example.* 은 Play 에서 등록 불가). 한 번 출시하면 바꿀 수 없습니다.
+        applicationId = "com.haeoncs.missedreply"
         minSdk = 30
-        targetSdk = 34
-        versionCode = 3
-        versionName = "1.1.1"
+        targetSdk = 36
+        versionCode = 5
+        versionName = "1.1.3"
     }
 
-    // 고정 디버그 키: 빌드할 때마다 서명이 같아야 APK를 지우지 않고 덮어써서 업데이트할 수 있다.
+    // 업로드 키: 프로젝트 루트의 keystore.properties (Git 에 올리지 않음). 없으면 release 는 서명 없이 빌드됩니다.
+    val keystorePropsFile = rootProject.file("keystore.properties")
+    val keystoreProps = Properties().apply {
+        if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
+    }
     signingConfigs {
+        // 고정 디버그 키: 빌드할 때마다 서명이 같아야 APK를 지우지 않고 덮어써서 업데이트할 수 있다.
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (keystorePropsFile.exists()) {
+            create("upload") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (keystorePropsFile.exists()) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -45,6 +62,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {

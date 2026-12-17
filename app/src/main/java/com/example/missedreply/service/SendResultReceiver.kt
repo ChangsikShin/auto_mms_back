@@ -53,5 +53,6 @@ class SendResultReceiver : BroadcastReceiver() {
         }
 
         store.updateHistory(id) { it.copy(status = Status.FAILED, detail = "발송 실패: $reason") }
+        store.history.value.firstOrNull { it.id == id }?.number?.takeIf { it.isNotBlank() }?.let { store.clearSent(it) }
     }
 }

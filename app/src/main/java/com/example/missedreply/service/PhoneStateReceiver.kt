@@ -33,6 +33,8 @@ class PhoneStateReceiver : BroadcastReceiver() {
                 store.saveRingHint(sub, slot, System.currentTimeMillis())
             }
             TelephonyManager.EXTRA_STATE_IDLE -> {
+                // 통화(받은 전화 포함)가 끝난 뒤 감시 서비스가 시스템에 의해 정리됐다면 다시 살림
+                AutoReplyService.ensureRunning(app)
                 val pending = goAsync()
                 CoroutineScope(Dispatchers.Default).launch {
                     try {
